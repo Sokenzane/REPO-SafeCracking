@@ -1,0 +1,65 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Sokenzane/REPO-SafeCracking/main/icon.png" alt="" width="160">
+</p>
+
+# Safe Cracking
+
+Adds one or two old cast-iron safes to every level of R.E.P.O. Crouch on the dial, turn it with the mouse and listen for the click on the right number. Get a number wrong and the safe goes CLONK: monsters nearby come to look, and one more shows up somewhere in the area and heads for the noise.
+
+Every player needs the mod. The host's settings are used.
+
+## How to crack a safe
+
+1. Look at the dial and hold **E** for half a second. You crouch on it, the camera locks on the dial and the edges of the screen go dark. You can't see much around you, so have someone keep watch.
+2. Move the **mouse left and right** to turn the dial (0 to 99). Every number ticks. On the right number the dial makes a heavier click, and a small brass glint flashes on the mark.
+3. **Left click** to try the number under the mark. Right number: a bolt drops and you go on to the next one. Wrong number: CLONK, and you start again from the first number.
+4. Three numbers by default (one number of slack either way). Four numbers if the host picks the harder setting (exact).
+5. **E** lets go. The numbers you found stay on the safe, so a teammate can take over. Getting hurt also makes you let go.
+
+Spinning the dial fast rattles it, and monsters a few metres away can hear that. Slow hands are quiet hands.
+
+## The CLONK
+
+A wrong number is loud. Every monster within 25 m comes to investigate. On top of that, a monster that was not on the map yet is brought in at least 18 m from every player (never right next to you) and walks to the safe. If every monster is already out, the closest one that is far enough away is sent instead. One summon per safe every 45 seconds at most.
+
+## What's inside
+
+2 to 3 valuables from the level's bigger pools, worth 1.5 times a normal one. Most need two people to carry. With Cursed Valuables 1.2.0 or later installed, one of them can come out cursed (25 % by default).
+
+About 15 % of safes are trapped. The loot still drops, but you also get one of:
+- **Alarm**: a siren and a red light for 8 seconds. Monsters up to 40 m away come to look, and one more shows up in the area.
+- **Gas**: a green cloud in front of the door for 6 seconds. It hurts while you stand in it.
+- **Wake-up**: a monster appears in the area (same distance rule as the CLONK).
+
+## Language
+
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away.
+
+## Settings
+
+All in the BepInEx config (REPOConfig shows them in game):
+
+| Section | Settings |
+|---|---|
+| General | Enabled, Volume |
+| Safes | Min, Max per level |
+| Cracking | Digits (3 or 4), VisualCue, HoldTime, DialSensitivity |
+| Noise | ClickRadius, RattleRadius, ClonkRadius |
+| Monster | SummonOnMistake, MinDistance, MaxDistance, Cooldown |
+| Loot | Min, Max, ValueMultiplier, CursedChance |
+| Traps | Chance, Alarm, Gas, WakeUp |
+| Dev | DevMenuEnabled, DevMenuKey (Home) |
+
+The host test menu (Home, or through the Sokenzane Dev Hub on F9) can spawn a safe in front of you, open it, show its combination, trap its next opening, summon a monster and re-roll the level's safes.
+
+## For other mods
+
+`SafeCracking.SafeCrackingApi` has `IsEnabled()`, `SafeCount()` and `OpenedCount()` for the current level (host side).
+
+## AI disclosure
+
+This mod was made with generative AI. The code and texts were written by Anthropic's Claude. The 3D model of the safe was made by OpenAI GPT-6.3 Astra. Sokenzane designed, directed and tested it.
+
+## Source and license
+
+Source code: [github.com/Sokenzane/REPO-SafeCracking](https://github.com/Sokenzane/REPO-SafeCracking). MIT license. Made by Sokenzane.

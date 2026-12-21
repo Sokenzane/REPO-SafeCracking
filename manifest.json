@@ -1,0 +1,10 @@
+{
+  "name": "SafeCracking",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/Sokenzane/REPO-SafeCracking",
+  "description": "Old safes turn up in every level. Turn the dial, listen for the click, and don't CLONK. Everyone needs the mod.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2100",
+    "Zehs-REPOLib-4.5.2"
+  ]
+}
