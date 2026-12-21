@@ -3,3 +3,5 @@
 ## 1.0.0
 - First release: 1 to 2 safes per level, a 3- or 4-number dial, the CLONK that brings a monster into the area, 2 to 3 valuables per safe, three traps (alarm, gas, wake-up), host test menu on Home.
 - English and French texts: `Language` setting (Auto, English, French) in "1. General", Auto follows the game's language.
+- In French, the option names in REPOConfig and the option descriptions in the config file are translated too.
+- Loot grows with the run: on level 1 a safe holds medium valuables worth about a third of their full price, capped at $4K in total. Value climbs every level (full value from level 10), big valuables show up from level 4 and the cap rises by $3K per level. New `6. Loot` settings: StartPercent, FullValueLevel, BigFromLevel, MaxTotalK, MaxTotalPerLevelK.

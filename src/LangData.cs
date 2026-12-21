@@ -1,0 +1,85 @@
+using System.Collections.Generic;
+
+namespace SafeCracking
+{
+    // French names and descriptions of this mod's config options (see LangConfig.cs).
+    internal static partial class Lang
+    {
+        static readonly Dictionary<string, string> ConfigNamesFr = new Dictionary<string, string>
+        {
+            ["Language"] = "Langue",
+            ["1. General"] = "1. Général",
+            ["General"] = "Général",
+            ["Enabled"] = "Activé",
+            ["RewardK"] = "Récompense (K)",
+            ["DevMenuEnabled"] = "Menu de test activé",
+            ["DevMenuKey"] = "Touche du menu de test",
+            ["Volume"] = "Volume",
+            ["2. Safes"] = "2. Coffres",
+            ["3. Cracking"] = "3. Crochetage",
+            ["4. Noise"] = "4. Bruit",
+            ["5. Monster"] = "5. Monstre",
+            ["6. Loot"] = "6. Butin",
+            ["7. Traps"] = "7. Pièges",
+            ["8. Dev"] = "8. Dev",
+            ["Min"] = "Min",
+            ["Max"] = "Max",
+            ["Digits"] = "Chiffres",
+            ["VisualCue"] = "Repère visuel",
+            ["HoldTime"] = "Temps d'appui",
+            ["DialSensitivity"] = "Sensibilité du cadran",
+            ["ClickRadius"] = "Rayon des clics",
+            ["RattleRadius"] = "Rayon du cliquetis",
+            ["ClonkRadius"] = "Rayon du CLONK",
+            ["SummonOnMistake"] = "Monstre en cas d'erreur",
+            ["MinDistance"] = "Distance min",
+            ["MaxDistance"] = "Distance max",
+            ["Cooldown"] = "Délai",
+            ["ValueMultiplier"] = "Multiplicateur de valeur",
+            ["CursedChance"] = "Chance d'objet maudit",
+            ["StartPercent"] = "Valeur au départ (%)",
+            ["FullValueLevel"] = "Niveau de valeur pleine",
+            ["BigFromLevel"] = "Gros objets dès le niveau",
+            ["MaxTotalK"] = "Total max (K)",
+            ["MaxTotalPerLevelK"] = "Total max par niveau (K)",
+            ["Chance"] = "Chance",
+            ["Alarm"] = "Alarme",
+            ["Gas"] = "Gaz",
+            ["WakeUp"] = "Réveil",
+        };
+
+        static readonly Dictionary<string, string> ConfigDescFr = new Dictionary<string, string>
+        {
+            ["1. General|Enabled"] = "Place des coffres dans les niveaux. Chaque joueur a besoin du mod ; les réglages de l'hôte s'appliquent.",
+            ["1. General|Volume"] = "Volume des sons du coffre sur cet ordinateur (tics du cadran, clics, CLONK, alarme).",
+            ["2. Safes|Min"] = "Nombre minimum de coffres par niveau.",
+            ["2. Safes|Max"] = "Nombre maximum de coffres par niveau.",
+            ["3. Cracking|Digits"] = "Nombres dans une combinaison. À 3, un cran d'erreur est toléré de chaque côté ; à 4, il faut être exact.",
+            ["3. Cracking|VisualCue"] = "Un reflet de laiton sur le repère quand le cadran passe sur le bon nombre (utile si tu n'entends pas le clic).",
+            ["3. Cracking|HoldTime"] = "Secondes d'appui sur Interagir (E) pour s'accroupir devant le cadran.",
+            ["3. Cracking|DialSensitivity"] = "Vitesse à laquelle la souris tourne le cadran (cet ordinateur seulement).",
+            ["4. Noise|ClickRadius"] = "Les monstres à moins de ce nombre de mètres entendent le cadran tourner. 0 = silencieux.",
+            ["4. Noise|RattleRadius"] = "Tourner le cadran vite le fait cliqueter ; les monstres dans ce rayon viennent voir.",
+            ["4. Noise|ClonkRadius"] = "Un mauvais nombre fait CLONK ; les monstres dans ce rayon viennent enquêter.",
+            ["5. Monster|SummonOnMistake"] = "Un mauvais nombre fait aussi venir un monstre dans la zone, puis l'envoie vers le coffre.",
+            ["5. Monster|MinDistance"] = "Le monstre appelé apparaît au moins à cette distance de chaque joueur.",
+            ["5. Monster|MaxDistance"] = "...et pas plus loin que ça du joueur le plus proche.",
+            ["5. Monster|Cooldown"] = "Secondes entre deux monstres appelés par le même coffre.",
+            ["6. Loot|Min"] = "Nombre minimum d'objets de valeur dans un coffre.",
+            ["6. Loot|Max"] = "Nombre maximum d'objets de valeur dans un coffre.",
+            ["6. Loot|ValueMultiplier"] = "Les objets d'un coffre valent ce nombre de fois un objet normal, une fois la partie arrivée au niveau FullValueLevel.",
+            ["6. Loot|StartPercent"] = "Au niveau 1, le butin vaut ce pourcentage de sa valeur pleine ; il monte niveau après niveau jusqu'à 100 %.",
+            ["6. Loot|FullValueLevel"] = "Niveau à partir duquel le butin vaut sa valeur pleine.",
+            ["6. Loot|BigFromLevel"] = "Les gros objets de valeur n'apparaissent dans les coffres qu'à partir de ce niveau. Avant, les coffres contiennent des objets moyens.",
+            ["6. Loot|MaxTotalK"] = "Valeur totale max d'un coffre au niveau 1, en milliers ($K). 0 = pas de limite.",
+            ["6. Loot|MaxTotalPerLevelK"] = "La limite totale augmente de ce montant ($K) à chaque niveau terminé.",
+            ["6. Loot|CursedChance"] = "Avec Cursed Valuables installé : chance en pourcentage qu'un objet du coffre soit maudit.",
+            ["7. Traps|Chance"] = "Chance en pourcentage qu'un coffre soit piégé. Le butin tombe quand même.",
+            ["7. Traps|Alarm"] = "Sirène et lumière rouge ; les monstres loin autour viennent voir, et un de plus arrive.",
+            ["7. Traps|Gas"] = "Un nuage vert devant la porte qui blesse pendant quelques secondes.",
+            ["7. Traps|WakeUp"] = "Ouvrir le coffre réveille un monstre dans la zone (jamais juste à côté de toi).",
+            ["8. Dev|DevMenuEnabled"] = "Menu de test de l'hôte.",
+            ["8. Dev|DevMenuKey"] = "Ouvre le menu de test (aussi accessible depuis le Sokenzane Dev Hub, F9).",
+        };
+    }
+}

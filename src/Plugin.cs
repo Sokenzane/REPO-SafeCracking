@@ -17,6 +17,7 @@ namespace SafeCracking
             Log = Logger;
             Lang.Bind(Config, "1. General");
             ModConfig.Bind(Config);
+            Lang.LocalizeConfig(Config);
             var go = new GameObject("SafeCracking.Runtime") { hideFlags = HideFlags.HideAndDontSave };
             DontDestroyOnLoad(go);
             go.AddComponent<SafeManager>();
@@ -29,7 +30,8 @@ namespace SafeCracking
     internal static class ModConfig
     {
         internal static ConfigEntry<bool> Enabled, VisualCue, SummonOnMistake, TrapAlarm, TrapGas, TrapWakeUp, DevMenuEnabled;
-        internal static ConfigEntry<int> SafesMin, SafesMax, Digits, LootMin, LootMax, CursedChance, TrapChance;
+        internal static ConfigEntry<int> SafesMin, SafesMax, Digits, LootMin, LootMax, CursedChance, TrapChance,
+            LootStartPercent, LootFullLevel, LootBigFromLevel, LootCapStartK, LootCapPerLevelK;
         internal static ConfigEntry<float> HoldTime, DialSensitivity, ClickRadius, RattleRadius, ClonkRadius,
             MinDistance, MaxDistance, Cooldown, ValueMultiplier, Volume;
         internal static ConfigEntry<string> DevMenuKey;
@@ -63,7 +65,12 @@ namespace SafeCracking
 
             LootMin = I("6. Loot", "Min", 2, 1, 5, "Fewest valuables in a safe.");
             LootMax = I("6. Loot", "Max", 3, 1, 5, "Most valuables in a safe.");
-            ValueMultiplier = F("6. Loot", "ValueMultiplier", 1.5f, 0.5f, 5f, "Safe valuables are worth this many times a normal one.");
+            ValueMultiplier = F("6. Loot", "ValueMultiplier", 1.5f, 0.5f, 5f, "Safe valuables are worth this many times a normal one, once the run reaches FullValueLevel.");
+            LootStartPercent = I("6. Loot", "StartPercent", 30, 5, 100, "On level 1 the loot is worth this percentage of its full value; it climbs level after level up to 100 %.");
+            LootFullLevel = I("6. Loot", "FullValueLevel", 10, 1, 30, "Level from which the loot is worth its full value.");
+            LootBigFromLevel = I("6. Loot", "BigFromLevel", 4, 1, 20, "Big valuables only appear in safes from this level on. Before it, safes hold medium ones.");
+            LootCapStartK = I("6. Loot", "MaxTotalK", 4, 0, 100, "Most a safe can hold in total on level 1, in thousands ($K). 0 = no limit.");
+            LootCapPerLevelK = I("6. Loot", "MaxTotalPerLevelK", 3, 0, 50, "The total limit grows by this much ($K) with every level completed.");
             CursedChance = I("6. Loot", "CursedChance", 25, 0, 100, "With Cursed Valuables installed: chance in percent that one item in the safe is cursed.");
 
             TrapChance = I("7. Traps", "Chance", 15, 0, 100, "Chance in percent that a safe is trapped. The loot still drops.");

@@ -9,7 +9,7 @@ namespace SafeCracking
     /// (French when the game is set to French), the other values force one.
     /// Read live, so a change in the options applies right away.
     /// </summary>
-    internal static class Lang
+    internal static partial class Lang
     {
         public static ConfigEntry<string> Setting;
 

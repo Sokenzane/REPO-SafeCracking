@@ -24,7 +24,7 @@ A wrong number is loud. Every monster within 25 m comes to investigate. On top o
 
 ## What's inside
 
-2 to 3 valuables from the level's bigger pools, worth 1.5 times a normal one. Most need two people to carry. With Cursed Valuables 1.2.0 or later installed, one of them can come out cursed (25 % by default).
+2 to 3 valuables. The loot grows with the run, so the first level doesn't hand you a fortune: on level 1 a safe holds medium valuables worth about a third of their full price, and $4K at most in total. The value climbs every level until it reaches 1.5 times a normal valuable on level 10, big valuables (most need two people to carry) show up from level 4, and the cap rises by $3K per level. With Cursed Valuables 1.2.0 or later installed, one of them can come out cursed (25 % by default).
 
 About 15 % of safes are trapped. The loot still drops, but you also get one of:
 - **Alarm**: a siren and a red light for 8 seconds. Monsters up to 40 m away come to look, and one more shows up in the area.
@@ -33,7 +33,7 @@ About 15 % of safes are trapped. The loot still drops, but you also get one of:
 
 ## Language
 
-The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away.
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over.
 
 ## Settings
 
@@ -46,7 +46,7 @@ All in the BepInEx config (REPOConfig shows them in game):
 | Cracking | Digits (3 or 4), VisualCue, HoldTime, DialSensitivity |
 | Noise | ClickRadius, RattleRadius, ClonkRadius |
 | Monster | SummonOnMistake, MinDistance, MaxDistance, Cooldown |
-| Loot | Min, Max, ValueMultiplier, CursedChance |
+| Loot | Min, Max, ValueMultiplier, StartPercent, FullValueLevel, BigFromLevel, MaxTotalK, MaxTotalPerLevelK, CursedChance |
 | Traps | Chance, Alarm, Gas, WakeUp |
 | Dev | DevMenuEnabled, DevMenuKey (Home) |
 
