@@ -18,12 +18,12 @@ namespace SafeCracking
         string[] Rows => Lang.French ? new[]
         {
             "Faire apparaître un coffre devant moi", "Ouvrir le coffre le plus proche", "Afficher sa combinaison",
-            "Piéger sa prochaine ouverture   <  " + TrapNames[trap] + "  >", "Invoquer un monstre pour lui", "Le réinitialiser (verrou, nouvelle combinaison)",
+            "Piéger sa prochaine ouverture", "Invoquer un monstre pour lui", "Le réinitialiser (verrou, nouvelle combinaison)",
             "Refaire le tirage des coffres du niveau", "Me téléporter au coffre le plus proche",
         } : new[]
         {
             "Spawn a safe in front of me", "Open the nearest safe", "Show its combination",
-            "Trap its next opening   <  " + TrapNames[trap] + "  >", "Summon a monster for it", "Reset it (lock, new combination)",
+            "Trap its next opening", "Summon a monster for it", "Reset it (lock, new combination)",
             "Re-roll this level's safes", "Teleport to the nearest safe",
         };
 
@@ -40,8 +40,9 @@ namespace SafeCracking
             if (index == 3 && kb.rightArrowKey.wasPressedThisFrame) trap = trap == 3 ? 1 : trap + 1;
             if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
             {
+                DevPanel.Remember("Safe Cracking", Rows[index] + (index == 3 ? "  " + TrapNames[trap] : ""));
                 try { status = Run(index); }
-                catch (System.Exception e) { status = "Failed, see the log."; Plugin.Log.LogError(e); }
+                catch (System.Exception e) { status = Lang.T("Failed, see the log.", "Échec, voir le log."); Plugin.Log.LogError(e); }
             }
         }
 
@@ -82,17 +83,16 @@ namespace SafeCracking
             return "";
         }
 
+        static readonly Color Accent = new Color(.62f, .75f, .87f);
         void OnGUI()
         {
-            if (!IsOpen) return;
-            var rows = Rows;
-            float x = Screen.width - 384, h = 120 + rows.Length * 27;
-            Cracking.Panel(x, 68, 365, h);
-            Cracking.Label(x + 14, 76, 336, 26, Lang.T("SAFE CRACKING    /    HOST", "SAFE CRACKING    /    HÔTE"), 15, new Color(1f, .8f, .42f), true);
-            for (int i = 0; i < rows.Length; i++)
-                Cracking.Label(x + 14, 110 + i * 27, 336, 25, (i == index ? ">  " : "    ") + rows[i], 14, i == index ? new Color(1f, .8f, .42f) : Color.white, true);
-            Cracking.Label(x + 14, 68 + h - 58, 336, 24, Lang.T("Arrows to select, Enter to run", "Flèches pour choisir, Entrée pour lancer"), 13, Color.gray, true);
-            Cracking.Label(x + 14, 68 + h - 32, 336, 24, status, 13, Color.cyan, true);
+            if (!IsOpen || Event.current.type != EventType.Repaint) return;
+            var labels = Rows;
+            var rows = new DevPanel.Row[labels.Length];
+            for (int i = 0; i < rows.Length; i++) rows[i] = i == 3 ? DevPanel.Row.Choice(labels[i], TrapNames[trap]) : labels[i];
+            string key = ModConfig.DevMenuKey.Value;
+            DevPanel.Draw("Safe Cracking", Accent, null, rows, index, null, status, null,
+                Lang.T($"Up/Down: choose   Left/Right: trap   Enter: run   {key}: close", $"Haut/Bas : choisir   Gauche/Droite : piège   Entrée : lancer   {key} : fermer"));
         }
     }
 }
