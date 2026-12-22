@@ -77,17 +77,40 @@ namespace SafeCracking
             return true;
         }
 
-        /// <summary>Dev: in front of the player, facing them, wall or not.</summary>
+        /// <summary>Where the player looks from: their body, or the camera (ghost, spectator) once they are dead,
+        /// because the avatar stays where it died.</summary>
+        internal static Vector3 Viewer(PlayerAvatar me) =>
+            (me.isDisabled || me.deadSet) && Camera.main ? Camera.main.transform.position : me.transform.position;
+
+        /// <summary>Dev: on the floor in front of the player's view, never behind a wall or on another safe.</summary>
         public static bool InFrontOf(PlayerAvatar me, out Vector3 pos, out float yaw)
         {
+            pos = default; yaw = 0;
             var cam = Camera.main ? Camera.main.transform : me.transform;
-            var flat = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
-            var near = me.transform.position + flat * 1.8f;
-            if (Try(near, out pos, out yaw, false)) return true;
-            if (!Physics.Raycast(near + Vector3.up, Vector3.down, out var floor, 3f, Solid, QueryTriggerInteraction.Ignore)) return false;
-            pos = floor.point;
-            yaw = Quaternion.LookRotation(-flat).eulerAngles.y;
-            return true;
+            var flat = Vector3.ProjectOnPlane(cam.forward, Vector3.up);
+            if (flat.sqrMagnitude < .001f) flat = Vector3.ProjectOnPlane(cam.up, Vector3.up);
+            flat.Normalize();
+            if (!Physics.Raycast(Viewer(me) + Vector3.up * .3f, Vector3.down, out var ground, 5f, Solid, QueryTriggerInteraction.Ignore)) return false;
+            var turns = new[] { 0f, 30f, -30f, 60f, -60f };
+            foreach (bool strict in new[] { true, false })
+                foreach (float distance in new[] { 1.8f, 2.8f })
+                    foreach (float turn in turns)
+                    {
+                        var dir = Quaternion.Euler(0, turn, 0) * flat;
+                        if (Physics.Raycast(ground.point + Vector3.up * .8f, dir, distance, Solid, QueryTriggerInteraction.Ignore)) continue;
+                        var near = ground.point + dir * distance;
+                        if (strict)
+                        {
+                            if (Try(near, out pos, out yaw, false)) return true;
+                            continue;
+                        }
+                        if (!Physics.Raycast(near + Vector3.up, Vector3.down, out var floor, 3f, Solid, QueryTriggerInteraction.Ignore)) continue;
+                        if (SafeManager.Instance.Safes.Any(x => Vector3.Distance(x.Pos, floor.point) < 1.2f)) continue;
+                        pos = floor.point;
+                        yaw = Quaternion.LookRotation(-dir).eulerAngles.y;
+                        return true;
+                    }
+            return false;
         }
     }
 }

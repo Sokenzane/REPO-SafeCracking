@@ -51,11 +51,14 @@ namespace SafeCracking
             var m = SafeManager.Instance;
             var me = PlayerAvatar.instance;
             if (!SafeManager.InLevel || m == null || !me) return Lang.T("Only inside a level.", "Seulement dans un niveau.");
-            var s = m.Safes.OrderBy(x => Vector3.Distance(x.Pos, me.transform.position)).FirstOrDefault();
+            var from = Placement.Viewer(me);
+            // Rows 1 to 4 act on a locked safe; an open one next to it must not take the command.
+            var s = m.Safes.OrderBy(x => i >= 1 && i <= 4 && x.Open).ThenBy(x => Vector3.Distance(x.Pos, from)).FirstOrDefault();
             switch (i)
             {
                 case 0:
-                    if (!Placement.InFrontOf(me, out var pos, out var yaw)) return Lang.T("No floor in front of you.", "Pas de sol devant toi.");
+                    if (m.Safes.Count >= 8) return Lang.T("8 safes at most. Re-roll to clear them.", "8 coffres au maximum. Refais le tirage pour les retirer.");
+                    if (!Placement.InFrontOf(me, out var pos, out var yaw)) return Lang.T("No room in front of you.", "Pas de place devant toi.");
                     var added = m.AddSafe(pos, yaw);
                     return Lang.T("Safe " + added.Id + " placed.", "Coffre " + added.Id + " posé.");
                 case 6:
@@ -66,15 +69,19 @@ namespace SafeCracking
             if (s == null) return Lang.T("No safe in this level.", "Aucun coffre dans ce niveau.");
             switch (i)
             {
-                case 1: m.OpenSafe(s); return Lang.T("Safe " + s.Id + " opened.", "Coffre " + s.Id + " ouvert.");
+                case 1:
+                    if (s.Open) return Lang.T("Every safe is already open.", "Tous les coffres sont déjà ouverts.");
+                    m.OpenSafe(s);
+                    return Lang.T("Safe " + s.Id + " opened.", "Coffre " + s.Id + " ouvert.");
                 case 2: return Lang.T("Safe ", "Coffre ") + s.Id + " :  " + string.Join(" - ", s.Combo.Select(c => c.ToString("00"))) + Lang.T("   (found ", "   (trouvés : ") + s.Found + ")";
                 case 3: s.ForcedTrap = (Effect)trap; return Lang.T(TrapNames[trap] + " on safe " + s.Id + "'s next opening.", TrapNames[trap] + " à la prochaine ouverture du coffre " + s.Id + ".");
-                case 4: return m.DebugSummon();
+                case 4: return m.DebugSummon(s);
                 case 5:
                     s.Open = false; s.LootDone = false; s.Found = 0; s.Cracker = 0; s.Combo = SafeManager.NewCombo(); s.Effect = Effect.None;
                     m.MarkDirty();
                     return Lang.T("Safe " + s.Id + " locked again.", "Coffre " + s.Id + " reverrouillé.");
                 case 7:
+                    if (me.deadSet || me.isDisabled) return Lang.T("Not while you are dead.", "Pas pendant que tu es mort.");
                     var to = s.Pos + s.Forward * 1.3f + Vector3.up * .2f;
                     me.transform.position = to;
                     if (PlayerController.instance) PlayerController.instance.transform.position = to;

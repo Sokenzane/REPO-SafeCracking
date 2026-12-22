@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Test menu: when you are dead, safes now appear in front of your ghost or camera instead of next to your body.
+- Test menu: "Open the nearest safe" skips safes that are already open, and new safes no longer pile up on the same spot.
+
 ## 1.0.1
 
 - The test menu has the same look as the other Sokenzane mods: same place, same layout, only the accent colour changes. Values and ON / OFF states line up on the right, and the panel scales with the screen height.

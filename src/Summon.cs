@@ -107,12 +107,9 @@ namespace SafeCracking
             return best;
         }
 
-        /// <summary>Dev: summon for the nearest safe, or a temporary one at the player.</summary>
-        internal string DebugSummon()
+        /// <summary>Dev: summon a monster for this safe.</summary>
+        internal string DebugSummon(Safe s)
         {
-            var me = PlayerAvatar.instance;
-            var s = Safes.OrderBy(x => Vector3.Distance(x.Pos, me.transform.position)).FirstOrDefault();
-            if (s == null) return Lang.T("No safe in this level.", "Aucun coffre dans ce niveau.");
             return Summon(s) ? Lang.T("Summoning a monster for safe " + s.Id + ".", "Invocation d'un monstre pour le coffre " + s.Id + ".") : Lang.T("No monster available.", "Aucun monstre disponible.");
         }
     }
