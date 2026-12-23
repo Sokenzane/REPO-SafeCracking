@@ -13,7 +13,8 @@ namespace SafeCracking
         Mode mode;
         Safe looked, safe;
         float hold, waitUntil, enteredAt, lockUntil, noiseAt, dialSendAt, speed, flashUntil;
-        int lastHealth, lastNumber;
+        bool triedWrongWay;
+        int lastHealth, lastNumber, way;   // way: last turn, 1 right (clockwise), 2 left, 0 not turned yet
         float reading;
         string flash = "";
         Color flashColor;
@@ -87,6 +88,7 @@ namespace SafeCracking
             lastHealth = me.playerHealth ? me.playerHealth.health : 0;
             reading = s.View.Reading;
             lastNumber = Mathf.RoundToInt(reading) % 100;
+            way = 0;
             s.View.LocalControl = true;
         }
 
@@ -137,9 +139,12 @@ namespace SafeCracking
             if (ticked)
             {
                 int dir = step > 0 ? 1 : -1;
+                way = dir > 0 ? 2 : 1;            // reading goes down when turning right
+                bool rightWay = !s.Alternate || (way == 1) == s.WantRight;
                 int span = Mathf.Abs(((now - lastNumber) * dir % 100 + 100) % 100);
-                for (int j = 1; j <= Mathf.Min(span, 50); j++)
-                    if (((lastNumber + dir * j) % 100 + 100) % 100 == s.Target) { s.View.Click(); break; }
+                if (rightWay)
+                    for (int j = 1; j <= Mathf.Min(span, 50); j++)
+                        if (((lastNumber + dir * j) % 100 + 100) % 100 == s.Target) { s.View.Click(); break; }
                 lastNumber = now;
             }
             s.View.SetDial(reading, ticked);
@@ -158,7 +163,8 @@ namespace SafeCracking
             if (tryIt && Time.time >= lockUntil)
             {
                 lockUntil = Time.time + .6f;
-                M.Request(s, Act.Try, now);
+                triedWrongWay = s.Alternate && (way == 0 || (way == 1) != s.WantRight);
+                M.Request(s, Act.Try, now + 100 * way);
             }
         }
 
@@ -166,7 +172,10 @@ namespace SafeCracking
         {
             if (s != safe || mode != Mode.Active) return;
             if (cue == Cue.Bolt) Flash(Lang.T("Got one.", "Un de trouvé."), new Color(1f, .82f, .4f));
-            if (cue == Cue.Clonk) Flash(Lang.T("CLONK. Something heard that.", "CLONK. Quelque chose a entendu."), new Color(1f, .35f, .3f));
+            if (cue == Cue.Groan) Flash(Lang.T("The old lock groans. Hurry up.", "La vieille serrure grince. Dépêche-toi."), new Color(1f, .6f, .3f));
+            if (cue == Cue.Clonk)
+                Flash(triedWrongWay ? Lang.T("CLONK. Wrong way! Something heard that.", "CLONK. Mauvais sens ! Quelque chose a entendu.")
+                                    : Lang.T("CLONK. Something heard that.", "CLONK. Quelque chose a entendu."), new Color(1f, .35f, .3f));
         }
 
         void Flash(string text, Color c) { flash = text; flashColor = c; flashUntil = Time.time + 2.2f; }
@@ -186,13 +195,38 @@ namespace SafeCracking
                 GUI.color = Color.white;
                 GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), vignette, ScaleMode.StretchToFill, true);
                 GUI.color = c;
-                float y = Screen.height * .78f;
-                Panel(mid - 170, y, 340, 92);
-                Label(mid - 170, y + 4, 340, 40, (Mathf.RoundToInt(reading) % 100).ToString("00"), 30, Gold);
+                float y = Screen.height * .76f, h = 116;
+                Panel(mid - 190, y, 380, h);
+                Label(mid - 190, y + 4, 380, 40, (Mathf.RoundToInt(reading) % 100).ToString("00"), 30, Gold);
+                if (safe.Found < safe.Digits)
+                {
+                    string turn;
+                    Color tc = Color.white;
+                    if (safe.Alternate)
+                    {
+                        bool right = safe.WantRight;
+                        turn = right ? Lang.T("Turn RIGHT  →", "Tourne à DROITE  →") : Lang.T("←  Turn LEFT", "←  Tourne à GAUCHE");
+                        if (way != 0 && (way == 1) != right) { turn += Lang.T("   (wrong way, no click)", "   (mauvais sens, pas de clic)"); tc = new Color(1f, .5f, .4f); }
+                    }
+                    else turn = Lang.T("Either way", "Dans un sens ou l'autre");
+                    Label(mid - 190, y + 42, 380, 20, turn, 14, tc);
+                }
                 string dots = "";
-                for (int i = 0; i < safe.Digits; i++) dots += (i < safe.Found ? "●" : "○") + (i < safe.Digits - 1 ? "  " : "");
-                Label(mid - 170, y + 42, 340, 22, dots, 16, Color.white);
-                Label(mid - 170, y + 64, 340, 22, Lang.T("Mouse: turn    Left click: try number    E: let go", "Souris : tourner    Clic gauche : essayer    E : lâcher"), 13, new Color(.75f, .75f, .75f));
+                for (int i = 0; i < safe.Digits; i++)
+                    dots += (safe.Alternate ? (Safe.TurnRight(i) ? "→" : "←") : "") + (i < safe.Found ? "●" : "○") + (i < safe.Digits - 1 ? "   " : "");
+                Label(mid - 190, y + 62, 380, 22, dots, 16, Color.white);
+                Label(mid - 190, y + 86, 380, 22, Lang.T("Mouse: turn    Left click: try number    E: let go", "Souris : tourner    Clic gauche : essayer    E : lâcher"), 13, new Color(.75f, .75f, .75f));
+                if (safe.Strain > .5f)
+                {
+                    // How long the lock still holds before it groans (yellow), then before a monster comes (red).
+                    float k = safe.Strain < 1f ? Mathf.InverseLerp(.5f, 1f, safe.Strain) : safe.Strain - 1f;
+                    var c2 = GUI.color;
+                    GUI.color = safe.Strain < 1f ? new Color(1f, .8f, .3f, .9f) : Color.Lerp(new Color(1f, .5f, .2f), new Color(1f, .15f, .1f), k);
+                    GUI.DrawTexture(new Rect(mid - 188, y + h - 5, 376 * Mathf.Clamp01(k), 3), Texture2D.whiteTexture);
+                    GUI.color = c2;
+                    if (safe.Strain >= 1f)
+                        Label(mid - 190, y + h, 380, 20, Lang.T("Taking too long: the safe is making noise.", "Trop long : le coffre fait du bruit."), 13, new Color(1f, .45f, .35f));
+                }
             }
             else if (mode == Mode.Idle && looked != null && !looked.Open)
             {

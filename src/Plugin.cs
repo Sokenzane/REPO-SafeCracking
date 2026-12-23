@@ -9,7 +9,7 @@ namespace SafeCracking
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "Sokenzane.SafeCracking";
-        public const string Version = "1.0.2";
+        public const string Version = "1.1.0";
         internal static ManualLogSource Log;
 
         void Awake()
@@ -29,11 +29,12 @@ namespace SafeCracking
 
     internal static class ModConfig
     {
-        internal static ConfigEntry<bool> Enabled, VisualCue, SummonOnMistake, TrapAlarm, TrapGas, TrapWakeUp, DevMenuEnabled;
+        internal static ConfigEntry<bool> Enabled, VisualCue, AlternateDirections, SummonOnMistake, SummonWhenTooLong, TrapAlarm, TrapGas, TrapWakeUp, DevMenuEnabled;
         internal static ConfigEntry<int> SafesMin, SafesMax, Digits, LootMin, LootMax, CursedChance, TrapChance,
             LootStartPercent, LootFullLevel, LootBigFromLevel, LootCapStartK, LootCapPerLevelK;
         internal static ConfigEntry<float> HoldTime, DialSensitivity, ClickRadius, RattleRadius, ClonkRadius,
-            MinDistance, MaxDistance, Cooldown, ValueMultiplier, Volume;
+            MinDistance, MaxDistance, Cooldown, ValueMultiplier, Volume,
+            TooLongAfter, TooLongSummonAfter, GroanRadius, GroanEvery;
         internal static ConfigEntry<string> DevMenuKey;
 
         public static void Bind(ConfigFile f)
@@ -51,6 +52,7 @@ namespace SafeCracking
 
             Digits = I("3. Cracking", "Digits", 3, 3, 4, "Numbers in a combination. 3 allows one number of slack either side; 4 must be exact.");
             VisualCue = f.Bind("3. Cracking", "VisualCue", true, "A brass glint on the index mark when the dial passes the right number (helps if you can't hear the click).");
+            AlternateDirections = f.Bind("3. Cracking", "AlternateDirections", true, "Each number is dialled in its own direction: right (clockwise) for the 1st, left for the 2nd, right for the 3rd, left for a 4th. Turning the wrong way gives no click, and trying a number after turning the wrong way is a mistake.");
             HoldTime = F("3. Cracking", "HoldTime", 0.5f, 0f, 3f, "Seconds to hold Interact (E) to crouch on the dial.");
             DialSensitivity = F("3. Cracking", "DialSensitivity", 1f, 0.2f, 4f, "How fast the mouse turns the dial (this computer only).");
 
@@ -58,7 +60,13 @@ namespace SafeCracking
             RattleRadius = F("4. Noise", "RattleRadius", 6f, 0f, 25f, "Spinning the dial fast rattles it; monsters within this range come to look.");
             ClonkRadius = F("4. Noise", "ClonkRadius", 25f, 0f, 60f, "A wrong number CLONKs; monsters within this range come to investigate.");
 
+            TooLongAfter = F("4. Noise", "TooLongAfter", 45f, 0f, 300f, "After this many seconds of work on one safe, its old lock starts to groan every few seconds, and monsters nearby hear it. The time drops back slowly while nobody is on the safe. 0 = never.");
+            GroanRadius = F("4. Noise", "GroanRadius", 12f, 0f, 40f, "Monsters within this many metres hear the safe groan. The range grows the longer it lasts.");
+            GroanEvery = F("4. Noise", "GroanEvery", 6f, 2f, 30f, "Seconds between two groans.");
+
             SummonOnMistake = f.Bind("5. Monster", "SummonOnMistake", true, "A wrong number also brings a monster into the area, then sends it to the safe.");
+            SummonWhenTooLong = f.Bind("5. Monster", "SummonWhenTooLong", true, "When the safe has groaned for TooLongSummonAfter seconds, a monster is brought into the area and sent to the safe (same distance rules and cooldown as a mistake).");
+            TooLongSummonAfter = F("5. Monster", "TooLongSummonAfter", 25f, 5f, 300f, "Seconds of groaning before that monster comes.");
             MinDistance = F("5. Monster", "MinDistance", 18f, 10f, 60f, "The summoned monster appears at least this far from every player.");
             MaxDistance = F("5. Monster", "MaxDistance", 35f, 15f, 100f, "...and no farther than this from the nearest player.");
             Cooldown = F("5. Monster", "Cooldown", 45f, 0f, 600f, "Seconds between two summons from the same safe.");

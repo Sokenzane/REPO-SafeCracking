@@ -80,7 +80,7 @@ namespace SafeCracking
                 if (dirty || Time.time >= publishAt)
                 {
                     Net.Snapshot(Level, Safes);
-                    publishAt = Time.time + 2f;
+                    publishAt = Time.time + (Safes.Any(x => x.Cracker != 0) ? 1f : 2f);
                     dirty = false;
                 }
             }
@@ -168,6 +168,7 @@ namespace SafeCracking
                 if (s == null) { Safes.Add(inc); continue; }
                 s.Pos = inc.Pos; s.Yaw = inc.Yaw; s.Combo = inc.Combo; s.Found = inc.Found;
                 s.Open = inc.Open; s.Cracker = inc.Cracker; s.Effect = inc.Effect; s.EffectEnd = inc.EffectEnd;
+                s.Strain = inc.Strain; s.Alternate = inc.Alternate;
             }
             for (int i = Safes.Count - 1; i >= 0; i--)
                 if (!incoming.Any(x => x.Id == Safes[i].Id)) { Safes[i].View?.Dispose(); Safes.RemoveAt(i); }
@@ -223,7 +224,10 @@ namespace SafeCracking
                     break;
                 case Act.Try:
                     if (s.Open || s.Cracker != actor) return;
-                    if (Safe.Matches(arg, s.Target, s.Digits))
+                    // arg = number + 100 x way the dial was last turned (1 right, 2 left, 0 not turned yet).
+                    int number = ((arg % 100) + 100) % 100, way = arg / 100;
+                    bool rightWay = !s.Alternate || way == (s.WantRight ? 1 : 2);
+                    if (Safe.Matches(number, s.Target, s.Digits) && rightWay)
                     {
                         s.Found++;
                         if (s.Found >= s.Digits) OpenSafe(s);
@@ -259,6 +263,7 @@ namespace SafeCracking
             s.Open = true;
             s.Found = s.Digits;
             s.Cracker = 0;
+            s.WorkTime = 0; s.Strain = 0;
             OpenedCount++;
             Cue(s, SafeCracking.Cue.Open);
             if (!s.LootDone) { s.LootDone = true; Loot.Spawn(s); }
@@ -293,6 +298,8 @@ namespace SafeCracking
             float now = Time.time;
             foreach (var s in Safes)
             {
+                s.Alternate = ModConfig.AlternateDirections.Value;
+                TooLongTick(s, now);
                 if (s.Cracker != 0)
                 {
                     var p = Avatar(s.Cracker);
@@ -306,6 +313,42 @@ namespace SafeCracking
                 }
             }
             SummonTick();
+        }
+
+        /// <summary>
+        /// Taking too long: after TooLongAfter seconds of work the old lock groans (monsters nearby hear it),
+        /// and after TooLongSummonAfter more seconds a monster is brought into the area, never next to the players.
+        /// Time drops back at half speed while nobody is on the safe, so taking turns doesn't reset it.
+        /// </summary>
+        void TooLongTick(Safe s, float now)
+        {
+            float before = s.Strain;
+            float limit = ModConfig.TooLongAfter.Value;
+            if (s.Open || limit <= 0f) { s.WorkTime = 0; s.Strain = 0; if (before != 0) dirty = true; return; }
+            if (s.Cracker != 0) s.WorkTime += Time.deltaTime;
+            else s.WorkTime = Mathf.Max(0f, s.WorkTime - Time.deltaTime * .5f);
+            float grace = Mathf.Max(1f, ModConfig.TooLongSummonAfter.Value);
+            s.Strain = s.WorkTime < limit ? s.WorkTime / limit : 1f + Mathf.Clamp01((s.WorkTime - limit) / grace);
+            if (Mathf.Abs(s.Strain - before) > .2f) dirty = true;
+            if (s.Cracker == 0 || s.WorkTime < limit) return;
+
+            if (now >= s.NextGroan)
+            {
+                s.NextGroan = now + Mathf.Max(2f, ModConfig.GroanEvery.Value);
+                Cue(s, SafeCracking.Cue.Groan);
+                float radius = ModConfig.GroanRadius.Value * Mathf.Lerp(.6f, 1.2f, s.Strain - 1f);
+                if (radius > .5f) EnemyDirector.instance.SetInvestigate(s.Pos + s.Forward * .8f, radius);
+            }
+            if (s.WorkTime >= limit + grace)
+            {
+                s.WorkTime = limit;   // groaning starts over; the next monster needs another full wait (and the cooldown)
+                if (ModConfig.SummonWhenTooLong.Value && now - s.LastSummon >= ModConfig.Cooldown.Value && Summon(s))
+                {
+                    s.LastSummon = now;
+                    Plugin.Log.LogInfo($"Safe {s.Id}: taking too long, a monster is coming.");
+                }
+                dirty = true;
+            }
         }
 
         internal static PlayerAvatar Avatar(int actor)

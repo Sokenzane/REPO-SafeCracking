@@ -11,21 +11,28 @@ Every player needs the mod. The host's settings are used.
 ## How to crack a safe
 
 1. Look at the dial and hold **E** for half a second. You crouch on it, the camera locks on the dial and the edges of the screen go dark. You can't see much around you, so have someone keep watch.
-2. Move the **mouse left and right** to turn the dial (0 to 99). Every number ticks. On the right number the dial makes a heavier click, and a small brass glint flashes on the mark.
-3. **Left click** to try the number under the mark. Right number: a bolt drops and you go on to the next one. Wrong number: CLONK, and you start again from the first number.
+2. Move the **mouse left and right** to turn the dial (0 to 99). Every number ticks. Each number has its own direction: turn **right** for the first, **left** for the second, **right** for the third (the screen shows an arrow). Turning the right way, the dial makes a heavier click on the right number and a small brass glint flashes on the mark. Turning the wrong way, there is no click.
+3. **Left click** to try the number under the mark. Right number: a bolt drops and you go on to the next one. Wrong number, or a number tried after turning the wrong way: CLONK, and you start again from the first number.
 4. Three numbers by default (one number of slack either way). Four numbers if the host picks the harder setting (exact).
 5. **E** lets go. The numbers you found stay on the safe, so a teammate can take over. Getting hurt also makes you let go.
 
-Spinning the dial fast rattles it, and monsters a few metres away can hear that. Slow hands are quiet hands.
+Spinning the dial fast rattles it, and monsters a few metres away can hear that. Don't take too long either: after 45 seconds on the same safe, the old lock starts to groan every few seconds, and 25 seconds later a monster comes for it.
 
 ## Noise, loot and traps
 
-A wrong number calls every monster within 25 m, plus one more. A safe holds 2 to 3 valuables, worth more as the run goes on, and about 15% of safes are trapped.
+A wrong number calls every monster within 25 m, plus one more. So does taking too long. A safe holds 2 to 3 valuables, worth more as the run goes on, and about 15% of safes are trapped.
 
 <details>
 <summary>The CLONK: who hears it and who comes</summary>
 
 A wrong number is loud. Every monster within 25 m comes to investigate. On top of that, a monster that was not on the map yet is brought in at least 18 m from every player (never right next to you) and walks to the safe. If every monster is already out, the closest one that is far enough away is sent instead. One summon per safe every 45 seconds at most.
+
+</details>
+
+<details>
+<summary>Taking too long: the groaning lock</summary>
+
+After 45 seconds of work on one safe, its lock groans every 6 seconds. Monsters within about 12 m hear it, and the range grows the longer it lasts; a bar under the dial shows how long you have left. After 25 seconds of groaning, a monster is brought into the area and sent to the safe, with the same rules as the CLONK (at least 18 m from every player, 45 seconds between two summons). The time goes back down at half speed while nobody is on the safe, so handing over to a teammate doesn't reset it.
 
 </details>
 
@@ -57,9 +64,9 @@ All settings are in the BepInEx config (REPOConfig shows them in game).
 |---|---|
 | General | Enabled, Volume |
 | Safes | Min, Max per level |
-| Cracking | Digits (3 or 4), VisualCue, HoldTime, DialSensitivity |
-| Noise | ClickRadius, RattleRadius, ClonkRadius |
-| Monster | SummonOnMistake, MinDistance, MaxDistance, Cooldown |
+| Cracking | Digits (3 or 4), AlternateDirections, VisualCue, HoldTime, DialSensitivity |
+| Noise | ClickRadius, RattleRadius, ClonkRadius, TooLongAfter, GroanRadius, GroanEvery |
+| Monster | SummonOnMistake, SummonWhenTooLong, TooLongSummonAfter, MinDistance, MaxDistance, Cooldown |
 | Loot | Min, Max, ValueMultiplier, StartPercent, FullValueLevel, BigFromLevel, MaxTotalK, MaxTotalPerLevelK, CursedChance |
 | Traps | Chance, Alarm, Gas, WakeUp |
 | Dev | DevMenuEnabled, DevMenuKey (Home) |
@@ -76,7 +83,7 @@ The mod's texts come in English and French. Set `Language` in the "1. General" s
 <details>
 <summary>Host test menu (off by default)</summary>
 
-The host test menu (Home, or through the Sokenzane Dev Hub on F9) can spawn a safe in front of you, open it, show its combination, trap its next opening, summon a monster and re-roll the level's safes.
+The host test menu (Home, or through the Sokenzane Dev Hub on F9) can spawn a safe in front of you, open it, show its combination (with the direction of each number), trap its next opening, summon a monster and re-roll the level's safes.
 
 </details>
 

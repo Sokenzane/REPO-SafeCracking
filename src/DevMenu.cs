@@ -73,11 +73,11 @@ namespace SafeCracking
                     if (s.Open) return Lang.T("Every safe is already open.", "Tous les coffres sont déjà ouverts.");
                     m.OpenSafe(s);
                     return Lang.T("Safe " + s.Id + " opened.", "Coffre " + s.Id + " ouvert.");
-                case 2: return Lang.T("Safe ", "Coffre ") + s.Id + " :  " + string.Join(" - ", s.Combo.Select(c => c.ToString("00"))) + Lang.T("   (found ", "   (trouvés : ") + s.Found + ")";
+                case 2: return Lang.T("Safe ", "Coffre ") + s.Id + " :  " + string.Join(" - ", s.Combo.Select((c, k) => (s.Alternate ? (Safe.TurnRight(k) ? Lang.T("R ", "D ") : Lang.T("L ", "G ")) : "") + c.ToString("00"))) + Lang.T("   (found ", "   (trouvés : ") + s.Found + ")";
                 case 3: s.ForcedTrap = (Effect)trap; return Lang.T(TrapNames[trap] + " on safe " + s.Id + "'s next opening.", TrapNames[trap] + " à la prochaine ouverture du coffre " + s.Id + ".");
                 case 4: return m.DebugSummon(s);
                 case 5:
-                    s.Open = false; s.LootDone = false; s.Found = 0; s.Cracker = 0; s.Combo = SafeManager.NewCombo(); s.Effect = Effect.None;
+                    s.Open = false; s.LootDone = false; s.Found = 0; s.Cracker = 0; s.Combo = SafeManager.NewCombo(); s.Effect = Effect.None; s.WorkTime = 0; s.Strain = 0;
                     m.MarkDirty();
                     return Lang.T("Safe " + s.Id + " locked again.", "Coffre " + s.Id + " reverrouillé.");
                 case 7:

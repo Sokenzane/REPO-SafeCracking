@@ -90,6 +90,9 @@ namespace SafeCracking
                 case Cue.Bolt: shot.pitch = 1; shot.PlayOneShot(Sfx.Bolt, .9f * Vol); break;
                 case Cue.Open: shot.pitch = 1; shot.PlayOneShot(Sfx.Bolt, 1f * Vol); shot.PlayOneShot(Sfx.Creak, .8f * Vol); break;
                 case Cue.Rattle: dialAudio.pitch = Random.Range(.9f, 1.1f); dialAudio.PlayOneShot(Sfx.Rattle, .8f * Vol); break;
+                case Cue.Groan:
+                    shot.pitch = Random.Range(.48f, .6f); shot.PlayOneShot(Sfx.Creak, 1f * Vol);
+                    dialAudio.pitch = Random.Range(.6f, .7f); dialAudio.PlayOneShot(Sfx.Rattle, .6f * Vol); break;
             }
         }
 

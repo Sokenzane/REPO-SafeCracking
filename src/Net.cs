@@ -13,8 +13,8 @@ namespace SafeCracking
     internal static class Net
     {
         internal const byte Code = 164;
-        const int Protocol = 1;
-        const int IntsPer = 10, FloatsPer = 4;
+        const int Protocol = 2;
+        const int IntsPer = 12, FloatsPer = 4;
 
         internal static bool Online => SemiFunc.IsMultiplayer() && PhotonNetwork.InRoom;
         internal static double Clock => Online ? PhotonNetwork.Time : Time.timeAsDouble;
@@ -37,6 +37,7 @@ namespace SafeCracking
                 ints[o] = s.Id; ints[o + 1] = s.Digits;
                 for (int d = 0; d < 4; d++) ints[o + 2 + d] = d < s.Digits ? s.Combo[d] : 0;
                 ints[o + 6] = s.Found; ints[o + 7] = s.Open ? 1 : 0; ints[o + 8] = s.Cracker; ints[o + 9] = (int)s.Effect;
+                ints[o + 10] = Mathf.RoundToInt(s.Strain * 1000f); ints[o + 11] = s.Alternate ? 1 : 0;
                 int f = i * FloatsPer;
                 floats[f] = s.Pos.x; floats[f + 1] = s.Pos.y; floats[f + 2] = s.Pos.z; floats[f + 3] = s.Yaw;
                 ends[i] = s.EffectEnd;
@@ -83,7 +84,8 @@ namespace SafeCracking
                         {
                             Id = ints[o], Combo = new int[digits], Found = Mathf.Clamp(ints[o + 6], 0, digits),
                             Open = ints[o + 7] != 0, Cracker = ints[o + 8], Effect = (Effect)Mathf.Clamp(ints[o + 9], 0, 3),
-                            Pos = new Vector3(floats[f], floats[f + 1], floats[f + 2]), Yaw = floats[f + 3], EffectEnd = ends[i]
+                            Pos = new Vector3(floats[f], floats[f + 1], floats[f + 2]), Yaw = floats[f + 3], EffectEnd = ends[i],
+                            Strain = Mathf.Clamp(ints[o + 10], 0, 2000) / 1000f, Alternate = ints[o + 11] != 0
                         };
                         for (int d = 0; d < digits; d++) s.Combo[d] = ((ints[o + 2 + d] % 100) + 100) % 100;
                         if (float.IsNaN(s.Pos.x) || s.Pos.sqrMagnitude > 1e10f) return;

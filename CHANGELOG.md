@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Each number of the combination has its own direction: right, then left, then right (left again for a 4th number). An arrow on screen shows which way to turn. Turning the wrong way gives no click, and trying a number after turning the wrong way is a CLONK. Setting: AlternateDirections (on by default).
+- Taking too long makes noise. After 45 seconds on the same safe its lock groans every 6 seconds, and monsters nearby hear it. After 25 seconds of groaning a monster is brought into the area (never right next to the players) and sent to the safe. A bar under the dial shows the time left. Settings: TooLongAfter, GroanRadius, GroanEvery, SummonWhenTooLong, TooLongSummonAfter.
+- The test menu shows the direction of each number with the combination.
+- Every player needs 1.1.0: older versions can't talk to it.
+
 ## 1.0.2
 
 - Test menu: when you are dead, safes now appear in front of your ghost or camera instead of next to your body.
