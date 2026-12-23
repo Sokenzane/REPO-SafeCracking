@@ -18,26 +18,40 @@ Every player needs the mod. The host's settings are used.
 
 Spinning the dial fast rattles it, and monsters a few metres away can hear that. Slow hands are quiet hands.
 
-## The CLONK
+## Noise, loot and traps
+
+A wrong number calls every monster within 25 m, plus one more. A safe holds 2 to 3 valuables, worth more as the run goes on, and about 15% of safes are trapped.
+
+<details>
+<summary>The CLONK: who hears it and who comes</summary>
 
 A wrong number is loud. Every monster within 25 m comes to investigate. On top of that, a monster that was not on the map yet is brought in at least 18 m from every player (never right next to you) and walks to the safe. If every monster is already out, the closest one that is far enough away is sent instead. One summon per safe every 45 seconds at most.
 
-## What's inside
+</details>
+
+<details>
+<summary>What's inside, and the three traps</summary>
 
 2 to 3 valuables. The loot grows with the run, so the first level doesn't hand you a fortune: on level 1 a safe holds medium valuables worth about a third of their full price, and $4K at most in total. The value climbs every level until it reaches 1.5 times a normal valuable on level 10, big valuables (most need two people to carry) show up from level 4, and the cap rises by $3K per level. With Cursed Valuables 1.2.0 or later installed, one of them can come out cursed (25 % by default).
 
 About 15 % of safes are trapped. The loot still drops, but you also get one of:
+
 - **Alarm**: a siren and a red light for 8 seconds. Monsters up to 40 m away come to look, and one more shows up in the area.
 - **Gas**: a green cloud in front of the door for 6 seconds. It hurts while you stand in it.
 - **Wake-up**: a monster appears in the area (same distance rule as the CLONK).
 
-## Language
+</details>
 
-The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over.
+## Installation
 
-## Settings
+Use a mod manager (r2modman, Thunderstore Mod Manager): it also installs BepInEx and REPOLib. By hand, copy `SafeCracking.dll` into `BepInEx/plugins/`.
 
-All in the BepInEx config (REPOConfig shows them in game):
+## Configuration
+
+All settings are in the BepInEx config (REPOConfig shows them in game).
+
+<details>
+<summary>All settings</summary>
 
 | Section | Settings |
 |---|---|
@@ -50,11 +64,28 @@ All in the BepInEx config (REPOConfig shows them in game):
 | Traps | Chance, Alarm, Gas, WakeUp |
 | Dev | DevMenuEnabled, DevMenuKey (Home) |
 
+</details>
+
+<details>
+<summary>Language: English and French</summary>
+
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over.
+
+</details>
+
+<details>
+<summary>Host test menu (off by default)</summary>
+
 The host test menu (Home, or through the Sokenzane Dev Hub on F9) can spawn a safe in front of you, open it, show its combination, trap its next opening, summon a monster and re-roll the level's safes.
 
-## For other mods
+</details>
+
+<details>
+<summary>For other mods</summary>
 
 `SafeCracking.SafeCrackingApi` has `IsEnabled()`, `SafeCount()` and `OpenedCount()` for the current level (host side).
+
+</details>
 
 ## AI disclosure
 
