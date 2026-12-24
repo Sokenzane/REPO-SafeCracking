@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- New on-screen texts: the game's own font, no more boxes, and your real key in yellow.
+- Holding the key fills a ring around the crosshair.
+- While you turn the dial you see the number, one square per number to find, and which way to turn. The controls go away after your first try.
+- No network change: plays with 1.1.0.
+
 ## 1.1.0
 
 - Each number of the combination has its own direction: right, then left, then right (left again for a 4th number). An arrow on screen shows which way to turn. Turning the wrong way gives no click, and trying a number after turning the wrong way is a CLONK. Setting: AlternateDirections (on by default).

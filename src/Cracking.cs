@@ -13,7 +13,9 @@ namespace SafeCracking
         Mode mode;
         Safe looked, safe;
         float hold, waitUntil, enteredAt, lockUntil, noiseAt, dialSendAt, speed, flashUntil;
-        bool triedWrongWay;
+        bool triedWrongWay, knowsKeys;
+        float flashAt = -10, foundAt = -10;
+        readonly Hud hud = new Hud();
         int lastHealth, lastNumber, way;   // way: last turn, 1 right (clockwise), 2 left, 0 not turned yet
         float reading;
         string flash = "";
@@ -47,7 +49,7 @@ namespace SafeCracking
             if (mode == Mode.Waiting)
             {
                 if (safe != null && M.Safes.Contains(safe) && safe.Cracker == Net.Local) Enter(safe, me);
-                else if (Time.time > waitUntil) { mode = Mode.Idle; safe = null; Flash(Lang.T("Someone else is on it.", "Quelqu'un d'autre s'en occupe."), Color.white); }
+                else if (Time.time > waitUntil) { mode = Mode.Idle; safe = null; Flash(Lang.T("Someone else is on it.", "Quelqu'un d'autre s'en occupe."), Hud.Ink); }
                 return;
             }
             if (looked == null || looked.Open || Busy(looked) || !SemiFunc.NoTextInputsActive() || Menu()) { hold = 0; return; }
@@ -89,6 +91,7 @@ namespace SafeCracking
             reading = s.View.Reading;
             lastNumber = Mathf.RoundToInt(reading) % 100;
             way = 0;
+            knowsKeys = false;
             s.View.LocalControl = true;
         }
 
@@ -114,7 +117,7 @@ namespace SafeCracking
             bool quit = Time.time - enteredAt > .4f && SemiFunc.NoTextInputsActive() && SemiFunc.InputDown(InputKey.Interact);
             if (hurt || quit || Menu() || me.isDisabled || Vector3.Distance(me.transform.position, s.Pos) > 3f || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame))
             {
-                if (hurt) Flash(Lang.T("Ouch! You let go of the dial.", "Aïe ! Tu as lâché le cadran."), new Color(1f, .45f, .35f));
+                if (hurt) Flash(Lang.T("Ouch! You let go of the dial.", "Aïe ! Tu as lâché le cadran."), Hud.Low);
                 Leave(true);
                 return;
             }
@@ -163,6 +166,7 @@ namespace SafeCracking
             if (tryIt && Time.time >= lockUntil)
             {
                 lockUntil = Time.time + .6f;
+                knowsKeys = true;
                 triedWrongWay = s.Alternate && (way == 0 || (way == 1) != s.WantRight);
                 M.Request(s, Act.Try, now + 100 * way);
             }
@@ -171,83 +175,79 @@ namespace SafeCracking
         internal void OnCue(Safe s, Cue cue)
         {
             if (s != safe || mode != Mode.Active) return;
-            if (cue == Cue.Bolt) Flash(Lang.T("Got one.", "Un de trouvé."), new Color(1f, .82f, .4f));
-            if (cue == Cue.Groan) Flash(Lang.T("The old lock groans. Hurry up.", "La vieille serrure grince. Dépêche-toi."), new Color(1f, .6f, .3f));
+            if (cue == Cue.Bolt) { Flash(Lang.T("Got one", "Un de trouvé"), Hud.Good); foundAt = Time.unscaledTime; }
+            if (cue == Cue.Groan) Flash(Lang.T("The old lock groans. Hurry up.", "La vieille serrure grince. Dépêche-toi."), Hud.Low);
             if (cue == Cue.Clonk)
                 Flash(triedWrongWay ? Lang.T("CLONK. Wrong way! Something heard that.", "CLONK. Mauvais sens ! Quelque chose a entendu.")
-                                    : Lang.T("CLONK. Something heard that.", "CLONK. Quelque chose a entendu."), new Color(1f, .35f, .3f));
+                                    : Lang.T("CLONK. Something heard that.", "CLONK. Quelque chose a entendu."), Hud.Low);
         }
 
-        void Flash(string text, Color c) { flash = text; flashColor = c; flashUntil = Time.time + 2.2f; }
+        void Flash(string text, Color c) { flash = text; flashColor = c; flashUntil = Time.time + 2.2f; flashAt = Time.unscaledTime; }
 
         // ---------- HUD ----------
 
-        static readonly Color Gold = new Color(1f, .8f, .42f);
-
-        void OnGUI()
+        void LateUpdate()
         {
-            if (Event.current.type != EventType.Repaint && Event.current.type != EventType.Layout) return;
-            float mid = Screen.width * .5f;
-            if (mode == Mode.Active && safe != null)
+            bool aiming = mode == Mode.Idle && looked != null && !looked.Open;
+            bool flashing = Time.time < flashUntil && flash != "";
+            if ((mode != Mode.Active || safe == null) && !aiming && !flashing || Hud.MenuOpen) { hud.Hide(); return; }
+            hud.Begin(transform);
+            if (mode == Mode.Active && safe != null) Dial();
+            else if (aiming)
             {
-                if (!vignette) vignette = MakeVignette();
-                var c = GUI.color;
-                GUI.color = Color.white;
-                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), vignette, ScaleMode.StretchToFill, true);
-                GUI.color = c;
-                float y = Screen.height * .76f, h = 116;
-                Panel(mid - 190, y, 380, h);
-                Label(mid - 190, y + 4, 380, 40, (Mathf.RoundToInt(reading) % 100).ToString("00"), 30, Gold);
-                if (safe.Found < safe.Digits)
-                {
-                    string turn;
-                    Color tc = Color.white;
-                    if (safe.Alternate)
-                    {
-                        bool right = safe.WantRight;
-                        turn = right ? Lang.T("Turn RIGHT  →", "Tourne à DROITE  →") : Lang.T("←  Turn LEFT", "←  Tourne à GAUCHE");
-                        if (way != 0 && (way == 1) != right) { turn += Lang.T("   (wrong way, no click)", "   (mauvais sens, pas de clic)"); tc = new Color(1f, .5f, .4f); }
-                    }
-                    else turn = Lang.T("Either way", "Dans un sens ou l'autre");
-                    Label(mid - 190, y + 42, 380, 20, turn, 14, tc);
-                }
-                string dots = "";
-                for (int i = 0; i < safe.Digits; i++)
-                    dots += (safe.Alternate ? (Safe.TurnRight(i) ? "→" : "←") : "") + (i < safe.Found ? "●" : "○") + (i < safe.Digits - 1 ? "   " : "");
-                Label(mid - 190, y + 62, 380, 22, dots, 16, Color.white);
-                Label(mid - 190, y + 86, 380, 22, Lang.T("Mouse: turn    Left click: try number    E: let go", "Souris : tourner    Clic gauche : essayer    E : lâcher"), 13, new Color(.75f, .75f, .75f));
-                if (safe.Strain > .5f)
-                {
-                    // How long the lock still holds before it groans (yellow), then before a monster comes (red).
-                    float k = safe.Strain < 1f ? Mathf.InverseLerp(.5f, 1f, safe.Strain) : safe.Strain - 1f;
-                    var c2 = GUI.color;
-                    GUI.color = safe.Strain < 1f ? new Color(1f, .8f, .3f, .9f) : Color.Lerp(new Color(1f, .5f, .2f), new Color(1f, .15f, .1f), k);
-                    GUI.DrawTexture(new Rect(mid - 188, y + h - 5, 376 * Mathf.Clamp01(k), 3), Texture2D.whiteTexture);
-                    GUI.color = c2;
-                    if (safe.Strain >= 1f)
-                        Label(mid - 190, y + h, 380, 20, Lang.T("Taking too long: the safe is making noise.", "Trop long : le coffre fait du bruit."), 13, new Color(1f, .45f, .35f));
-                }
+                bool busy = Busy(looked);
+                hud.Prompt(busy ? Lang.T("Someone is working on this safe", "Quelqu'un travaille sur ce coffre") :
+                    Lang.T($"Hold {Hud.Interact} to crack the safe", $"Maintiens {Hud.Interact} pour forcer le coffre"));
+                if (!busy) hud.Ring(hold / Mathf.Max(.01f, ModConfig.HoldTime.Value));
             }
-            else if (mode == Mode.Idle && looked != null && !looked.Open)
+            if (flashing)
+                hud.Text(flash, 0, mode == Mode.Active ? -214 : aiming ? Hud.Second : Hud.First, Hud.Main, flashColor, Hud.Side.Center, 1 + .18f * Hud.Pop(flashAt));
+            hud.End();
+        }
+
+        /// <summary>While turning: the number under the mark, what is found, which way to turn, and how long the lock still holds.</summary>
+        void Dial()
+        {
+            if (!vignette) vignette = MakeVignette();
+            hud.Veil(Color.white, vignette);
+            hud.Text((Mathf.RoundToInt(reading) % 100).ToString("00"), 0, -262, 64, Hud.Ink);
+
+            const float mark = 10, gap = 10;
+            float left = -(safe.Digits * (mark + gap) - gap) / 2;
+            for (int i = 0; i < safe.Digits; i++)
             {
-                string text = Busy(looked) ? Lang.T("Someone is working this safe.", "Quelqu'un travaille sur ce coffre.") :
-                    hold > 0 ? Lang.T("Crouching...", "Accroupi...") : Lang.T("Hold [E] to crack the safe", "Maintiens [E] pour forcer le coffre");
-                float y = Screen.height * .66f;
-                Panel(mid - 160, y, 320, 34);
-                Label(mid - 160, y + 2, 320, 30, text, 15, Gold);
-                if (hold > 0)
-                {
-                    var c = GUI.color;
-                    GUI.color = Gold;
-                    GUI.DrawTexture(new Rect(mid - 158, y + 30, 316 * Mathf.Clamp01(hold / Mathf.Max(.01f, ModConfig.HoldTime.Value)), 3), Texture2D.whiteTexture);
-                    GUI.color = c;
-                }
+                bool found = i < safe.Found, next = i == safe.Found;
+                float size = mark + (i == safe.Found - 1 ? 6 * Hud.Pop(foundAt) : 0);
+                var color = found ? Hud.Good : next ? Hud.Yellow : new Color(Hud.Ink.r, Hud.Ink.g, Hud.Ink.b, .35f);
+                float x = left + i * (mark + gap) + (mark - size) / 2;
+                hud.Box(x - 1, -304, size + 2, size + 2, Hud.Track);
+                hud.Box(x, -304, size, size, color);
             }
-            if (Time.time < flashUntil && flash != "")
+
+            if (safe.Found < safe.Digits)
             {
-                float y = Screen.height * (mode == Mode.Active ? .71f : .6f);
-                Label(mid - 250, y, 500, 30, flash, 17, flashColor);
+                bool right = safe.WantRight, wrong = safe.Alternate && way != 0 && (way == 1) != right;
+                string turn = !safe.Alternate ? Lang.T("Turn either way", "Tourne dans un sens ou l'autre") :
+                    right ? Lang.T("Turn right", "Tourne à droite") : Lang.T("Turn left", "Tourne à gauche");
+                if (wrong) turn = right ? Lang.T("Wrong way, turn right", "Mauvais sens, tourne à droite") : Lang.T("Wrong way, turn left", "Mauvais sens, tourne à gauche");
+                hud.Text(turn, 0, -334, Hud.Main, wrong ? Hud.Low : Hud.Ink);
             }
+
+            float y = -364;
+            if (!knowsKeys)
+            {
+                hud.Text(Lang.T($"{Hud.Key("Mouse")} turn    {Hud.Key("Left click")} try the number    {Hud.Interact} let go",
+                    $"{Hud.Key("Souris")} tourner    {Hud.Key("Clic gauche")} essayer    {Hud.Interact} lâcher"), 0, y, Hud.Note, Hud.Ink);
+                y -= 28;
+            }
+            if (safe.Strain <= .5f) return;
+            // How long the lock still holds before it groans, then before a monster comes.
+            bool late = safe.Strain >= 1;
+            var tone = late ? Hud.Low : Hud.Ink;
+            if (late && Mathf.Repeat(Time.unscaledTime, .5f) < .2f) tone.a = .45f;
+            hud.Bar(y, late ? safe.Strain - 1 : Mathf.InverseLerp(.5f, 1, safe.Strain), tone);
+            hud.Text(late ? Lang.T("Too long, the safe is making noise", "Trop long, le coffre fait du bruit") : Lang.T("The lock is getting tired", "La serrure fatigue"),
+                0, y - 18, Hud.Note, tone);
         }
 
         static Texture2D MakeVignette()
@@ -266,27 +266,6 @@ namespace SafeCracking
             t.SetPixels32(px);
             t.Apply();
             return t;
-        }
-
-        internal static void Panel(float x, float y, float w, float h)
-        {
-            var c = GUI.color;
-            GUI.color = new Color(.04f, .045f, .05f, .82f);
-            GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
-            GUI.color = Gold;
-            GUI.DrawTexture(new Rect(x, y, w, 2), Texture2D.whiteTexture);
-            GUI.color = c;
-        }
-
-        internal static void Label(float x, float y, float w, float h, string text, int size, Color color, bool left = false)
-        {
-            var style = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = size, alignment = left ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
-                richText = false, wordWrap = false, clipping = TextClipping.Clip, fontStyle = FontStyle.Bold
-            };
-            style.normal.textColor = color;
-            GUI.Label(new Rect(x, y, w, h), text, style);
         }
     }
 }

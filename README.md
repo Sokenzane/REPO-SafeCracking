@@ -11,7 +11,7 @@ Every player needs the mod. The host's settings are used.
 ## How to crack a safe
 
 1. Look at the dial and hold **E** for half a second. You crouch on it, the camera locks on the dial and the edges of the screen go dark. You can't see much around you, so have someone keep watch.
-2. Move the **mouse left and right** to turn the dial (0 to 99). Every number ticks. Each number has its own direction: turn **right** for the first, **left** for the second, **right** for the third (the screen shows an arrow). Turning the right way, the dial makes a heavier click on the right number and a small brass glint flashes on the mark. Turning the wrong way, there is no click.
+2. Move the **mouse left and right** to turn the dial (0 to 99). Every number ticks. Each number has its own direction: turn **right** for the first, **left** for the second, **right** for the third (the screen tells you which way). Turning the right way, the dial makes a heavier click on the right number and a small brass glint flashes on the mark. Turning the wrong way, there is no click.
 3. **Left click** to try the number under the mark. Right number: a bolt drops and you go on to the next one. Wrong number, or a number tried after turning the wrong way: CLONK, and you start again from the first number.
 4. Three numbers by default (one number of slack either way). Four numbers if the host picks the harder setting (exact).
 5. **E** lets go. The numbers you found stay on the safe, so a teammate can take over. Getting hurt also makes you let go.
