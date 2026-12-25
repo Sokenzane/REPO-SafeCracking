@@ -85,7 +85,7 @@ The mod's texts come in English and French. Set `Language` in the "1. General" s
 <details>
 <summary>Host test menu (off by default)</summary>
 
-The host test menu (Home, or through the Sokenzane Dev Hub on F9) can spawn a safe in front of you, open it, show its combination (with the direction of each number), trap its next opening, summon a monster and re-roll the level's safes.
+The host test menu (Home, or through the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) (**F9**)) can spawn a safe in front of you, open it, show its combination (with the direction of each number), trap its next opening, summon a monster and re-roll the level's safes.
 
 </details>
 

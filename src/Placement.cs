@@ -25,6 +25,7 @@ namespace SafeCracking
             // Path points as a backup (room middles), pushed to the side later by the wall search.
             foreach (var p in LevelGenerator.Instance.LevelPathPoints)
                 if (p && !p.inStartRoom && !(p.Room && p.Room.Truck)) candidates.Add(p.transform.position);
+            Doors.Find();
             candidates = candidates.OrderBy(_ => Random.value).ToList();
             foreach (var c in candidates)
             {
@@ -65,6 +66,7 @@ namespace SafeCracking
             else if (needWall) return false;
             var rot = Quaternion.Euler(0, bestYaw, 0);
             if (Physics.CheckBox(spot + Vector3.up * (Half.y + .06f), Half, rot, Blocking, QueryTriggerInteraction.Ignore)) return false;
+            if (Doors.Hit(spot, rot, Half)) return false;
             // Floor under all four feet.
             foreach (var c in new[] { new Vector3(-.35f, 0, -.32f), new Vector3(.35f, 0, -.32f), new Vector3(-.35f, 0, .32f), new Vector3(.35f, 0, .32f) })
                 if (!Physics.Raycast(spot + rot * c + Vector3.up * .3f, Vector3.down, .6f, Solid, QueryTriggerInteraction.Ignore)) return false;
@@ -91,6 +93,7 @@ namespace SafeCracking
             if (flat.sqrMagnitude < .001f) flat = Vector3.ProjectOnPlane(cam.up, Vector3.up);
             flat.Normalize();
             if (!Physics.Raycast(Viewer(me) + Vector3.up * .3f, Vector3.down, out var ground, 5f, Solid, QueryTriggerInteraction.Ignore)) return false;
+            Doors.Find();
             var turns = new[] { 0f, 30f, -30f, 60f, -60f };
             foreach (bool strict in new[] { true, false })
                 foreach (float distance in new[] { 1.8f, 2.8f })

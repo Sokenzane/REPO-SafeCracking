@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+- Safes no longer stand where a door swings, on either side of it.
+- With [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0, the test commands are lines of its **F9** menu. Without it, the mod's own test menu works as before.
+
 ## 1.1.2
 
 - New first line and introduction on the mod page. The mod itself is the same as 1.1.1.

@@ -9,7 +9,7 @@ namespace SafeCracking
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "Sokenzane.SafeCracking";
-        public const string Version = "1.1.1";
+        public const string Version = "1.1.3";
         internal static ManualLogSource Log;
 
         void Awake()
