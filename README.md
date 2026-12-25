@@ -4,7 +4,9 @@
 
 # Safe Cracking
 
-Adds one or two old cast-iron safes to every level of R.E.P.O. Crouch on the dial, turn it with the mouse and listen for the click on the right number. Get a number wrong and the safe goes CLONK: monsters nearby come to look, and one more shows up somewhere in the area and heads for the noise.
+**Adds old safes to crack by ear. Miss a number and the CLONK brings the monsters.**
+
+Every level has one or two cast-iron safes. Crouch on the dial, turn it with the mouse and listen for the click on the right number. After a CLONK, monsters nearby come to look, and one more shows up somewhere in the area and heads for the noise.
 
 Every player needs the mod. The host's settings are used.
 
