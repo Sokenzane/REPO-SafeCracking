@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- New first line and introduction on the mod page. The mod itself is the same as 1.1.1.
+
 ## 1.1.1
 
 - New on-screen texts: the game's own font, no more boxes, and your real key in yellow.
