@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace SafeCracking
 {
     /// <summary>Host test menu (default key Home, also listed in the Sokenzane Dev Hub on F9).</summary>
-    internal sealed class DevMenu : MonoBehaviour
+    internal sealed partial class DevMenu : MonoBehaviour
     {
         internal static DevMenu Instance { get; private set; }
         public bool IsOpen { get; set; }
@@ -90,7 +90,7 @@ namespace SafeCracking
             return "";
         }
 
-        static readonly Color Accent = new Color(.62f, .75f, .87f);
+        internal static readonly Color Accent = new Color(.62f, .75f, .87f);
         void OnGUI()
         {
             if (!IsOpen || Event.current.type != EventType.Repaint) return;
